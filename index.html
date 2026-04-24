@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divy Power - Ultra Premium Lucky Spin</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --brand-blue: #00E5FF;
+            --gold: #FFD700;
+            --neon-pink: #FF00FF;
+            --dark-bg: #020202;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Montserrat', sans-serif;
+            background: var(--dark-bg); color: white; overflow: hidden;
+        }
+
+        /* Branding */
+        .header-brand {
+            position: absolute; top: 15px; width: 100%; text-align: center;
+            color: var(--brand-blue); font-size: 2.2rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 40px rgba(0, 229, 255, 0.4);
+            z-index: 100;
+        }
+
+        .page {
+            display: none; height: 100vh; width: 100vw;
+            flex-direction: column; align-items: center; justify-content: center;
+            position: absolute; inset: 0; transition: opacity 0.5s ease;
+        }
+
+        .active-page { display: flex; }
+
+        /* --- Registration Page --- */
+        #regPage { background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%); }
+        .reg-box {
+            background: rgba(255, 255, 255, 0.05); padding: 50px; border-radius: 30px;
+            border: 2px solid var(--brand-blue); backdrop-filter: blur(10px);
+            box-shadow: 0 0 50px rgba(0, 229, 255, 0.3); text-align: center; width: 350px;
+        }
+        input {
+            width: 100%; padding: 15px; margin: 15px 0; border-radius: 12px;
+            border: 1px solid rgba(0, 229, 255, 0.5); background: rgba(0,0,0,0.6);
+            color: white; font-size: 1rem; box-sizing: border-box; outline: none;
+        }
+        input:focus { border-color: var(--brand-blue); box-shadow: 0 0 10px var(--brand-blue); }
+
+        /* --- Casino Game Page --- */
+        #gamePage {
+            background: radial-gradient(circle, rgba(20,20,20,0.8) 0%, rgba(0,0,0,1) 100%), 
+                        url('https://images.unsplash.com/photo-1596838132731-dd96a3c1a6f7?q=80&w=2000');
+            background-size: cover; background-position: center;
+        }
+        
+        .machine-body {
+            background: linear-gradient(145deg, #222, #111); padding: 60px;
+            border-radius: 50px; border: 10px solid #444;
+            box-shadow: 0 0 100px rgba(0,0,0,1), inset 0 0 40px #000;
+            display: flex; align-items: center; gap: 40px; position: relative;
+        }
+
+        .machine-body::after {
+            content: "LUCKY 777"; position: absolute; top: 15px; left: 50%;
+            transform: translateX(-50%); color: var(--gold); font-weight: bold; font-size: 1.2rem;
+        }
+
+        .slots-container {
+            display: flex; gap: 15px; background: #000; padding: 25px;
+            border-radius: 20px; border: 4px solid var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .reel {
+            width: 100px; height: 150px; background: linear-gradient(to bottom, #eee 0%, #fff 50%, #eee 100%);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 6rem; font-weight: 900; color: #111;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+        }
+
+        /* --- Realistic Gear/Lever --- */
+        .lever-system { width: 80px; height: 200px; position: relative; cursor: pointer; }
+        .lever-base { width: 30px; height: 140px; background: #333; margin: 30px auto; border-radius: 15px; border: 2px solid #555; }
+        .lever-handle {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 70px; height: 70px; background: radial-gradient(circle at 30% 30%, #ff4d4d, #990000);
+            border-radius: 50%; box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; font-weight: bold;
+        }
+        .lever-handle.pulled { transform: translate(-50%, 140px); }
+
+        /* --- Result Page --- */
+        #resultPage { background: #000; }
+        .result-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            padding: 50px; border-radius: 40px; border: 3px solid var(--gold);
+            text-align: center; max-width: 450px; box-shadow: 0 0 60px rgba(255, 215, 0, 0.2);
+        }
+
+        .btn-glow {
+            background: linear-gradient(180deg, var(--brand-blue), #00a8cc);
+            border: none; padding: 18px; border-radius: 15px; color: #000;
+            font-weight: 800; cursor: pointer; font-size: 1.2rem; width: 100%;
+            margin-top: 20px; transition: transform 0.2s;
+        }
+        .btn-glow:active { transform: scale(0.98); }
+
+        #timer-msg { margin-top: 25px; font-size: 1.2rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header-brand">Divy Power Pvt Ltd.</div>
+
+    <div id="regPage" class="page active-page">
+        <div class="reg-box">
+            <h1 style="color: var(--gold); margin-bottom: 30px; font-size: 1.5rem;">EXCLUSIVE ENTRY</h1>
+            <form id="regForm">
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="tel" id="phone" placeholder="Mobile Number" pattern="[0-9]{10}" required>
+                <button type="submit" class="btn-glow">ENTER CASINO</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="gamePage" class="page">
+        <div class="machine-body">
+            <div class="slots-container">
+                <div id="reel1" class="reel">1</div>
+                <div id="reel2" class="reel">2</div>
+                <div id="reel3" class="reel">3</div>
+            </div>
+            <div class="lever-system" onclick="startSpin()">
+                <div id="handle" class="lever-handle">SPIN</div>
+                <div class="lever-base"></div>
+            </div>
+        </div>
+        <div id="timer-msg"></div>
+    </div>
+
+    <div id="resultPage" class="page">
+        <div class="result-card">
+            <h1 id="resHeader" style="font-size: 2.8rem; margin: 0;"></h1>
+            <p id="resMsg" style="font-size: 1.4rem; margin: 20px 0; color: #ccc;"></p>
+            <div style="border-top: 1px solid #333; padding-top: 20px;">
+                <p style="font-size: 0.9rem; margin-bottom: 5px; color: var(--gold);">REDEEM ON WHATSAPP</p>
+                <h2 style="color: var(--brand-blue); margin: 0; font-size: 1.8rem;">7065028806</h2>
+                <p style="font-size: 0.8rem; color: #666; margin-top: 10px;">(Share screenshot to claim)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Redirect Logic: Jab bhi user back button dabaye, wo Google par jaye
+        window.history.pushState(null, null, window.location.href);
+        window.onpopstate = function () {
+            window.location.href = "https://www.google.com";
+        };
+
+        const pages = {
+            reg: document.getElementById('regPage'),
+            game: document.getElementById('gamePage'),
+            res: document.getElementById('resultPage')
+        };
+
+        function showPage(pageKey) {
+            Object.values(pages).forEach(p => p.classList.remove('active-page'));
+            pages[pageKey].classList.add('active-page');
+        }
+
+        // Registration Handle
+        document.getElementById('regForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+
+            let registered = JSON.parse(localStorage.getItem('divy_players') || '[]');
+            if (registered.includes(email) || registered.includes(phone)) {
+                alert("This account has already played once!");
+                return;
+            }
+
+            registered.push(email, phone);
+            localStorage.setItem('divy_players', JSON.stringify(registered));
+            showPage('game');
+        });
+
+        // Spin Logic
+        let spinning = false;
+        function startSpin() {
+            if (spinning) return;
+            spinning = true;
+
+            const handle = document.getElementById('handle');
+            handle.classList.add('pulled');
+            setTimeout(() => handle.classList.remove('pulled'), 400);
+
+            let timeLeft = 10;
+            const timerMsg = document.getElementById('timer-msg');
+            
+            const fastSpin = setInterval(() => {
+                document.getElementById('reel1').innerText = Math.floor(Math.random() * 9) + 1;
+                document.getElementById('reel2').innerText = Math.floor(Math.random() * 9) + 1;
+                document.getElementById('reel3').innerText = Math.floor(Math.random() * 9) + 1;
+            }, 80);
+
+            const countdown = setInterval(() => {
+                timeLeft--;
+                timerMsg.innerText = `🎰 SPINNING... ${timeLeft}s LEFT 🎰`;
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    clearInterval(fastSpin);
+                    finishGame();
+                }
+            }, 1000);
+        }
+
+        function finishGame() {
+            const win = Math.random() <= 0.20; // 20% Winning Ratio
+            let r1, r2, r3;
+
+            if (win) {
+                r1 = r2 = r3 = Math.floor(Math.random() * 9) + 1;
+            } else {
+                r1 = Math.floor(Math.random() * 9) + 1;
+                r2 = Math.floor(Math.random() * 9) + 1;
+                r3 = (r1 === r2) ? (r2 % 9) + 1 : Math.floor(Math.random() * 9) + 1;
+            }
+
+            document.getElementById('reel1').innerText = r1;
+            document.getElementById('reel2').innerText = r2;
+            document.getElementById('reel3').innerText = r3;
+
+            setTimeout(() => {
+                showPage('res');
+                const header = document.getElementById('resHeader');
+                const msg = document.getElementById('resMsg');
+
+                if (r1 === r2 && r2 === r3) {
+                    header.innerText = "JACKPOT!";
+                    header.style.color = "var(--gold)";
+                    msg.innerText = "YOU WON THE BUMPER PRIZE!";
+                    confetti({ particleCount: 300, spread: 90, origin: { y: 0.6 } });
+                } else {
+                    header.innerText = "LOST!";
+                    header.style.color = "#ff4d4d";
+                    msg.innerText = "BETTER LUCK NEXT TIME!";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
